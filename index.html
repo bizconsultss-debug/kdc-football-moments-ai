@@ -403,6 +403,59 @@ function showPage(page, button) {
   }
 }
 </script>
+<script>
+(function () {
+  const worker = "https://divine-grass-60ea.richardayase07.workers.dev";
+  const nav = document.querySelector("nav");
+  const main = document.querySelector("main");
 
+  const button = document.createElement("button");
+  button.textContent = "Match Centre";
+  button.onclick = function () {
+    showPage("matches", button);
+    loadMatches();
+  };
+  nav.appendChild(button);
+
+  const section = document.createElement("section");
+  section.id = "matches";
+  section.className = "panel";
+  section.innerHTML = `
+    <h2 class="section-title">⚽ Live Match Centre</h2>
+    <div class="notice" id="match-list">
+      Tap Match Centre to check live matches.
+    </div>`;
+  main.appendChild(section);
+
+  async function loadMatches() {
+    const output = document.getElementById("match-list");
+    output.textContent = "Checking live matches...";
+    try {
+      const response = await fetch(worker + "/api/fixtures?live=all");
+      const data = await response.json();
+
+      if (!response.ok || (data.errors && Object.keys(data.errors).length)) {
+        output.textContent = "Live data temporarily unavailable. Please try later.";
+        return;
+      }
+
+      if (!data.response || data.response.length === 0) {
+        output.textContent = "No live matches at the moment.";
+        return;
+      }
+
+      output.innerHTML = data.response.map(function (match) {
+        return `<div class="card">
+          <h3>${match.teams.home.name} vs ${match.teams.away.name}</h3>
+          <p>Score: ${match.goals.home} - ${match.goals.away}</p>
+          <p>Status: ${match.fixture.status.long}</p>
+        </div>`;
+      }).join("");
+    } catch (error) {
+      output.textContent = "Unable to connect. Please try again later.";
+    }
+  }
+})();
+</script>
 </body>
 </html>
