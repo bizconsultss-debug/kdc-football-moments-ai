@@ -429,6 +429,8 @@ function showPage(page, button) {
 
   async function loadMatches() {
     const output = document.getElementById("match-list");
+    if (window.matchRequestPending) return;
+    window.matchRequestPending = true;
     output.textContent = "Checking live matches...";
     try {
       const response = await fetch(worker + "/api/fixtures?live=all");
@@ -453,7 +455,9 @@ function showPage(page, button) {
       }).join("");
     } catch (error) {
       output.textContent = "Unable to connect. Please try again later.";
-    }
+    } finally {
+  window.matchRequestPending = false;
+}
   }
 })();
 </script>
